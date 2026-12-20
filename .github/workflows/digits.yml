@@ -1,0 +1,86 @@
+name: Digits checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -c hw06/constraints.txt -r hw08/requirements.txt ruff pytest-cov
+      - run: bash hw12/check.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api-tests
+          path: |
+            tests.xml
+            coverage.xml
+  training:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          git config user.name "CI"
+          git config user.email "ci@example.invalid"
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -c hw06/constraints.txt -r hw06/requirements.txt
+          bash hw06/check.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: training-results
+          path: |
+            hw06/experiments.csv
+            hw06/trace.json
+            hw06/summary.txt
+            hw07/parity.json
+            hw07/digits.onnx
+  infrastructure:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+      - uses: azure/setup-kubectl@v4
+        with:
+          version: v1.34.0
+      - run: |
+          curl -fsSL https://kind.sigs.k8s.io/dl/v0.30.0/kind-linux-amd64 -o kind
+          sudo install kind /usr/local/bin/kind
+          docker compose -f hw09/compose.yaml config -q
+          docker compose -f hw09/compose.yaml up -d --build
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/health
+          docker compose -f hw09/compose.yaml down
+          bash hw13/check.sh
+      - if: failure()
+        run: |
+          docker compose -f hw09/compose.yaml logs
+          kubectl get events || true
+  airflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -c hw15/constraints.txt apache-airflow==2.11.0
+      - run: bash hw15/run.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-orders
+          path: hw15/summary.json

@@ -1,0 +1,64 @@
+---
+# Source: digits/templates/app.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: configured}
+data: {MODEL_PATH: /models/digits.onnx}
+---
+# Source: digits/templates/app.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: configured}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 64Mi}
+---
+# Source: digits/templates/app.yaml
+apiVersion: v1
+kind: Service
+metadata: {name: configured}
+spec:
+  selector: {app: configured}
+  ports: [{port: 80, targetPort: 8000}]
+---
+# Source: digits/templates/app.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: configured}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: configured}
+  template:
+    metadata:
+      labels: {app: configured}
+    spec:
+      initContainers:
+        - name: seed
+          image: digits:local
+          imagePullPolicy: IfNotPresent
+          securityContext: {runAsUser: 0}
+          command: ["sh","-ec","cp /seed/digits.onnx /models/digits.onnx"]
+          volumeMounts: [{name: store, mountPath: /models}]
+      containers:
+        - name: api
+          image: digits:local
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: {name: configured}
+            - secretRef: {name: digits-key}
+          ports: [{containerPort: 8000}]
+          volumeMounts: [{name: store, mountPath: /models, readOnly: true}]
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 15
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: "1", memory: 512Mi}
+      volumes:
+        - name: store
+          persistentVolumeClaim: {claimName: configured}

@@ -1,0 +1,29 @@
+services:
+  mlflow:
+    build: {context: ., dockerfile: Dockerfile.mlflow}
+    command: mlflow server --host 0.0.0.0 --port 5000 --workers 1 --backend-store-uri sqlite:////store/mlflow.db --artifacts-destination /store/files --allowed-hosts "mlflow:5000,localhost:*,127.0.0.1:*"
+    environment: {MLFLOW_DISABLE_TELEMETRY: "true"}
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: ["tracking:/store"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 40
+  train:
+    build: {context: .., dockerfile: hw08/Dockerfile.train}
+    environment: {MLFLOW_TRACKING_URI: "http://mlflow:5000"}
+    volumes: ["models:/models"]
+    depends_on:
+      mlflow: {condition: service_healthy}
+  api:
+    build: {context: .., dockerfile: hw08/Dockerfile.serve}
+    image: digits:local
+    volumes: ["models:/models:ro"]
+    environment: {MODEL_PATH: /models/digits.onnx}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      train: {condition: service_completed_successfully}
+volumes:
+  tracking: {}
+  models: {}

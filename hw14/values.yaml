@@ -1,0 +1,4 @@
+image: digits:local
+replicas: 1
+secretName: digits-key
+storage: 64Mi

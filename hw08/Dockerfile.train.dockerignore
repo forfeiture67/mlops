@@ -1,0 +1,9 @@
+**
+!hw06/
+!hw06/core/
+!hw06/core/*.py
+!hw06/requirements.txt
+!hw06/constraints.txt
+!hw06/train.py
+!hw07/
+!hw07/registry.py

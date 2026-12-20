@@ -1,0 +1,43 @@
+schema: '2.0'
+stages:
+  train:
+    cmd: python train.py
+    deps:
+    - path: core/data.py
+      hash: md5
+      md5: 084517e002a78c32870bc557aec3d149
+      size: 1068
+    - path: core/model.py
+      hash: md5
+      md5: 3defdff092c99711901b28a0b715697a
+      size: 566
+    - path: core/train.py
+      hash: md5
+      md5: 0a0caf73aeff5e204a4f08569933357a
+      size: 983
+    - path: train.py
+      hash: md5
+      md5: 931ece25ee249c6b9e934f08a22182cf
+      size: 2034
+    params:
+      params.yaml:
+        epochs: 6
+        hidden: 32
+        lr: 0.01
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 3fbca95cb1882e42f71ec10f5921d3f4
+      size: 71
+    - path: summary.txt
+      hash: md5
+      md5: f0701d39ba83a326cdc2531610cd94b2
+      size: 3437
+    - path: trace.json
+      hash: md5
+      md5: 2384da2be30359f3d3bdcb127c1fc8f6
+      size: 271553
+    - path: weights.pt
+      hash: md5
+      md5: 51897e36ac5dbd56d0dc1b8eb1ced1e1
+      size: 11997

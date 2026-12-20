@@ -1,0 +1,26 @@
+{
+  "runs": [
+    {
+      "hidden": 32,
+      "lr": 0.01,
+      "epochs": 6,
+      "val_accuracy": 0.9303135888501742,
+      "loss": 0.19744976641043374,
+      "version": "1",
+      "run": "1ccb4d0d3dc54d9b95357f0252f89ae0"
+    },
+    {
+      "hidden": 64,
+      "lr": 0.01,
+      "epochs": 6,
+      "val_accuracy": 0.9512195121951219,
+      "loss": 0.12970117075287776,
+      "version": "2",
+      "run": "112b3c5fbd1645618ef95ae46535e1b8"
+    }
+  ],
+  "champion": "2",
+  "samples": 360,
+  "max_error": 4.76837158203125e-06,
+  "accuracy": 0.9416666666666667
+}

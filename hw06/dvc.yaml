@@ -1,0 +1,9 @@
+stages:
+  train:
+    cmd: python train.py
+    deps: [train.py, core/model.py, core/data.py, core/train.py]
+    params: [lr, hidden, epochs]
+    outs: [weights.pt, trace.json, summary.txt]
+    metrics:
+      - metrics.json:
+          cache: false
