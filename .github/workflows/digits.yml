@@ -64,7 +64,7 @@ jobs:
           sudo install kind /usr/local/bin/kind
           docker compose -f hw09/compose.yaml config -q
           docker compose -f hw09/compose.yaml up -d --build
-          curl -fsS --retry 20 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/health
+          curl -fsS --retry 20 --retry-all-errors --max-time 5 --retry-delay 2 http://127.0.0.1:8000/health
           docker compose -f hw09/compose.yaml down
           bash hw13/check.sh
       - if: failure()
